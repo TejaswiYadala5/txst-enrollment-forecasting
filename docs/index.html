@@ -1,0 +1,259 @@
+<title>Enrollment Forecasting & Trend Analysis — Texas State Institutional Analytics</title>
+<style>
+  :root {
+    --paper: #f8f6f3; --ink: #201a1a; --ink-secondary: #5c5250; --ink-muted: #8c8180;
+    --maroon: #6b1f2a; --maroon-soft: #f4e7e5; --gold: #a9812f; --card: #ffffff;
+    --border: rgba(32,26,26,0.12); --border-soft: rgba(32,26,26,0.07);
+    --good: #0ca30c; --critical: #d03b3b;
+    --shadow: 0 1px 2px rgba(32,26,26,0.04), 0 8px 24px -12px rgba(32,26,26,0.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      --paper: #16120f; --ink: #f3ede9; --ink-secondary: #cabdb8; --ink-muted: #93867f;
+      --maroon: #d9838c; --maroon-soft: rgba(217,131,140,0.14); --gold: #d1a94a; --card: #211b17;
+      --border: rgba(255,255,255,0.13); --border-soft: rgba(255,255,255,0.08);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #16120f; --ink: #f3ede9; --ink-secondary: #cabdb8; --ink-muted: #93867f;
+    --maroon: #d9838c; --maroon-soft: rgba(217,131,140,0.14); --gold: #d1a94a; --card: #211b17;
+    --border: rgba(255,255,255,0.13); --border-soft: rgba(255,255,255,0.08);
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--maroon); }
+  a:focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; }
+  h1, h2, h3 {
+    font-family: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-weight: 600; text-wrap: balance; color: var(--ink); margin: 0;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .wrap { max-width: 74rem; margin: 0 auto; padding: 0 1.5rem; }
+  .prose { max-width: 44rem; }
+
+  .cover { border-bottom: 1px solid var(--border); padding: 3.5rem 0 3rem; }
+  .eyebrow {
+    font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--maroon);
+    font-weight: 600; display: flex; align-items: center; gap: 0.6rem;
+  }
+  .eyebrow::before { content: ""; width: 1.4rem; height: 2px; background: var(--gold); display: inline-block; }
+  .cover h1 { font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.08; margin-top: 0.9rem; max-width: 36rem; }
+  .cover .dek { margin-top: 1rem; max-width: 42rem; color: var(--ink-secondary); font-size: 1.08rem; }
+  .meta-row {
+    margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 1.6rem 2.4rem;
+    font-size: 0.86rem; color: var(--ink-muted);
+  }
+  .meta-row strong { color: var(--ink-secondary); font-weight: 600; }
+  .cover-links { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.86rem; font-weight: 600;
+    padding: 0.55rem 1rem; border-radius: 3px; text-decoration: none; border: 1px solid var(--border);
+  }
+  .btn-primary { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+  .btn-ghost { color: var(--ink); }
+
+  section { padding: 3rem 0; border-bottom: 1px solid var(--border-soft); }
+  section:last-of-type { border-bottom: none; }
+  .section-head { max-width: 44rem; margin-bottom: 1.75rem; }
+  .section-head h2 { font-size: 1.5rem; }
+  .section-head .eyebrow { margin-bottom: 0.5rem; }
+  .section-head p { color: var(--ink-secondary); margin-top: 0.6rem; }
+
+  .callout {
+    background: var(--maroon-soft); border: 1px solid var(--border-soft); border-left: 3px solid var(--maroon);
+    border-radius: 4px; padding: 1.1rem 1.3rem; font-size: 0.92rem; color: var(--ink-secondary);
+  }
+  .callout strong { color: var(--ink); }
+
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  }
+  .stat-tile { background: var(--card); padding: 1.25rem 1.4rem; }
+  .stat-tile .value {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums;
+    font-size: 1.8rem; font-weight: 600; color: var(--maroon); line-height: 1;
+  }
+  .stat-tile .label { margin-top: 0.5rem; font-size: 0.8rem; color: var(--ink-muted); }
+
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.25rem; }
+  figure {
+    margin: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 0.7rem 1rem 0.9rem; font-size: 0.82rem; color: #5c5250; background: #fff; border-top: 1px solid rgba(32,26,26,0.08); }
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; background: var(--card); }
+  th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+  thead th {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted);
+    font-weight: 600; background: var(--paper); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  .briefing {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: var(--shadow); padding: 2rem 2.2rem;
+  }
+  .briefing h4 { font-family: ui-serif, Georgia, serif; font-size: 1.05rem; margin: 1.4rem 0 0.5rem; color: var(--maroon); }
+  .briefing h4:first-child { margin-top: 0; }
+  .briefing p, .briefing li { color: var(--ink-secondary); font-size: 0.94rem; }
+  .briefing ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+
+  footer { padding: 2.5rem 0 3.5rem; font-size: 0.82rem; color: var(--ink-muted); }
+  footer .foot-links { display: flex; flex-wrap: wrap; gap: 1.4rem; margin-bottom: 1rem; }
+  footer a { color: var(--ink-secondary); }
+</style>
+
+<div class="cover">
+  <div class="wrap">
+    <div class="eyebrow">Portfolio project · Independent, not an official Texas State University publication</div>
+    <h1>Enrollment Forecasting &amp; 121-Year Trend Analysis</h1>
+    <p class="dek">
+      A real-data companion to the <a href="https://tejaswiyadala5.github.io/txst-institutional-analytics/">retention
+      analysis project</a> — three backtested forecasting models on Texas State's own official
+      Fall headcount history, validated against a real, published out-of-sample data point the
+      models never saw.
+    </p>
+    <div class="meta-row">
+      <span><strong>Data</strong> Real, official — Texas State DAIR</span>
+      <span><strong>Coverage</strong> 1903–2023 (121 years)</span>
+      <span><strong>Author</strong> Tejaswi Yadala</span>
+      <span><strong>Prepared</strong> July 18, 2026</span>
+    </div>
+    <div class="cover-links">
+      <a class="btn btn-primary" href="https://github.com/TejaswiYadala5/txst-enrollment-forecasting">View source on GitHub →</a>
+      <a class="btn btn-ghost" href="#brief">Read the strategic planning brief</a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="stat-row">
+      <div class="stat-tile"><div class="value tabular">40,678</div><div class="label">Actual Fall 2024 (official, real)</div></div>
+      <div class="stat-tile"><div class="value tabular">3.85%</div><div class="label">Holdout forecast error vs. actual</div></div>
+      <div class="stat-tile"><div class="value tabular">4.5%</div><div class="label">Best model backtest MAPE (10yr)</div></div>
+      <div class="stat-tile"><div class="value tabular">121</div><div class="label">Years of real historical data</div></div>
+      <div class="stat-tile"><div class="value tabular">127×</div><div class="label">Growth, 1903 → 2023</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Data disclosure</div>
+      <h2>Every number here is real</h2>
+    </div>
+    <div class="callout prose">
+      Unlike the companion retention project (which uses simulated student-level data calibrated
+      to real rates), this project runs entirely on Texas State's own official Fall headcount
+      history, published by the <strong>Data, Analytics &amp; Institutional Research (DAIR)
+      office</strong>, sourced from the Registrar's Fourth Class Day Report and the Texas Higher
+      Education Coordinating Board's CBM001/C1 report. No synthetic data is used anywhere in this
+      project.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Headline finding</div>
+      <h2>A real out-of-sample validation, not a backtest</h2>
+      <p>Models were fit through 2023. Texas State's newsroom then published the official Fall 2024 figure — a number no model in this project ever saw during fitting or backtesting.</p>
+    </div>
+    <div class="chart-grid">
+      <figure>
+        <img src="assets/chart_history_and_forecast.png" alt="121-year history of Texas State Fall enrollment from 1903 to 2023, with a 5-year forecast to 2028 and the actual real Fall 2024 figure marked, landing above the forecast's confidence band." loading="lazy" />
+        <figcaption>121 years of real enrollment history, 1903–2023, with the 2024–2028 forecast and the actual (real) Fall 2024 figure overlaid.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/chart_recent_zoom.png" alt="Zoomed view of Texas State enrollment from 2000 to 2028, showing the actual Fall 2024 figure landing just above the model's 95 percent confidence interval." loading="lazy" />
+        <figcaption>Zoomed to 2000–2028: the actual Fall 2024 figure (40,678) landed just outside the 95% confidence interval — real growth outpaced the century-long trend.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Method</div>
+      <h2>Three models, backtested head-to-head</h2>
+      <p>Each model was fit on data through 2013 and scored on how well it predicted the 10 known years that followed (2014–2023) before any of them touched the real 2024 figure.</p>
+    </div>
+    <div class="chart-grid">
+      <figure>
+        <img src="assets/chart_backtest_comparison.png" alt="Bar chart comparing backtest mean absolute percentage error for three forecasting models: Holt linear trend at 4.5 percent, ARIMA at 6.7 percent, and gradient-boosted trees at 29.2 percent." loading="lazy" />
+        <figcaption>Holt's linear-trend model won on backtest accuracy; gradient-boosted trees performed worst because tree models can't extrapolate a trend past their training range — a real model-selection lesson.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/chart_decade_growth.png" alt="Bar chart of Texas State enrollment compound annual growth rate by decade from the 1900s to the 2020s, showing a peak of 15.1 percent in the 1960s and a decline in a single decade, the 1910s." loading="lazy" />
+        <figcaption>Decade-by-decade growth rate: the 1960s (+15.1% CAGR) was the fastest sustained growth run in the university's history; growth has slowed to low single digits since 2010.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="brief">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Strategic planning brief</div>
+      <h2>What this means for planning</h2>
+    </div>
+    <div class="briefing prose" style="max-width: 46rem;">
+      <h4>Trend Summary</h4>
+      <p>Texas State's Fall headcount grew from 303 students in 1903 to 38,722 in 2023 — a 127x increase over 121 years, but growth has not been steady. The fastest sustained decade of growth was the 1960s (2,653 → 9,372, a 15.1% compound annual growth rate). Since 2010, growth has slowed markedly to a low-single-digit CAGR as the university has matured into one of the larger institutions in the state.</p>
+
+      <h4>Key Inflection Points</h4>
+      <ul>
+        <li><strong>1946:</strong> Post-WWII G.I. Bill surge — Fall enrollment jumps from 617 (1945) to 1,421 (1946), a 130% single-year increase.</li>
+        <li><strong>1965:</strong> Start of the sharpest sustained growth run in the university's history: enrollment grows roughly 5x from 2,653 (1960) to 13,354 (1975).</li>
+        <li><strong>2008:</strong> Enrollment growth accelerates through the 2008–2009 recession, consistent with the well-documented countercyclical pattern of higher-ed enrollment rising when job markets weaken.</li>
+        <li><strong>2020:</strong> COVID-19 — enrollment plateaus and dips slightly (38,187 → 37,812, −1.0%) rather than the sharp drops seen at many institutions, then recovers to a new record by 2024.</li>
+      </ul>
+
+      <h4>Real-World Validation</h4>
+      <p>Texas State's official Fall 2024 enrollment, published after this model was built and never used to fit or backtest it, was <strong>40,678</strong> students — a new institutional record, +4.6% over Fall 2023. The model's 2024 prediction was 39,112, an error of 3.85% — and the actual figure landed just above the model's 95% confidence interval. Read plainly: <strong>actual growth outpaced what a century of historical trend would have predicted.</strong> That's a decision-relevant finding, not a modeling failure — it signals that recent demand is accelerating faster than the long-run baseline.</p>
+
+      <h4>Strategic Planning Implications</h4>
+      <ul>
+        <li><strong>Housing and capacity:</strong> if the post-2024 acceleration continues, the forecast band should be treated as a floor, not a central estimate, for facilities and housing capacity planning.</li>
+        <li><strong>Advising and academic support staffing:</strong> sustained growth at or above trend increases advising caseloads and course-section demand roughly proportionally.</li>
+        <li><strong>Model monitoring:</strong> because 2024 already exceeded the confidence band, this forecast should be re-fit annually rather than treated as a fixed 5-year plan.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-links">
+      <a href="https://github.com/TejaswiYadala5/txst-enrollment-forecasting">GitHub repository</a>
+      <a href="https://tejaswiyadala5.github.io/txst-institutional-analytics/">Companion: retention analysis project</a>
+      <a href="mailto:tejaswiyadala10@gmail.com">tejaswiyadala10@gmail.com</a>
+      <a href="https://linkedin.com/in/tejaswi-y-82068b205">LinkedIn</a>
+    </div>
+    <p>
+      This is an independent portfolio project built by a job applicant and is not affiliated
+      with, endorsed by, or an official publication of Texas State University. All figures come
+      from Texas State's own publicly published enrollment reports (DAIR office). See the
+      repository README for full sourcing and reproducibility instructions.
+    </p>
+  </div>
+</footer>
